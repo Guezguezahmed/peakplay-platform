@@ -292,7 +292,7 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## 👥 Authors
 
-- **Development Team** - Initial work and ongoing development
+- **Development Team** - Ahmed Guezguez
 
 ## 🙏 Acknowledgments
 
@@ -304,7 +304,7 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 For issues, questions, or suggestions:
 - Create an issue in the repository
-- Contact the development team
+- Contact me (Guezguez.ahmed@esprit.tn)
 - Check documentation in the `/docs` folder
 
 ---
