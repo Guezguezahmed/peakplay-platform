@@ -1,0 +1,14 @@
+.DS_Store
+._*
+*.log
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.idea/
+.kotlin/
+.gradle/
+build/
+xcuserdata/
+DerivedData/

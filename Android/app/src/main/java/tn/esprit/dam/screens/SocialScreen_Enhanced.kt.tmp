@@ -1,0 +1,174 @@
+package tn.esprit.dam.screens
+
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import tn.esprit.dam.R
+import tn.esprit.dam.api.post.PostDto
+import tn.esprit.dam.api.post.RisingStarDto
+import tn.esprit.dam.components.HomeBottomNavigationBar
+import tn.esprit.dam.ui.theme.*
+
+private val BackgroundColor = Color(0xFF0A0E27)
+private val BackgroundGradientEnd = Color(0xFF1A1F3A)
+
+@Composable
+fun SocialScreen(navController: NavHostController) {
+    val context = LocalContext.current
+    var activeTab by remember { mutableStateOf("Feed") }
+    var posts by remember { mutableStateOf<List<PostDto>>(emptyList()) }
+    var risingStars by remember { mutableStateOf<List<RisingStarDto>>(emptyList()) }
+    var isLoading by remember { mutableStateOf(true) }
+    val coroutineScope = rememberCoroutineScope()
+    
+    // Fetch data
+    LaunchedEffect(Unit) {
+        try {
+            val app = context.applicationContext as android.app.Application
+            val repo = tn.esprit.dam.data.AuthRepository(app)
+            val jwt = withContext(Dispatchers.IO) { repo.getToken() }
+            
+            val postApi = tn.esprit.dam.data.RetrofitClient.getRetrofit(context)
+                .create(tn.esprit.dam.api.post.PostApiService::class.java)
+            
+            // Fetch posts and rising stars
+            val feedResponse = postApi.getFeed(1, 20, "Bearer $jwt")
+            val starsResponse = postApi.getRisingStars(10, "Bearer $jwt")
+            
+            if (feedResponse.isSuccessful) {
+                posts = feedResponse.body() ?: emptyList()
+            }
+            if ( starsResponse.isSuccessful) {
+                risingStars = starsResponse.body() ?: emptyList()
+            }
+            
+            isLoading = false
+        } catch (e: Exception) {
+            isLoading = false
+        }
+    }
+    
+    // Handle like click
+    val handleLikeClick: (String) -> Unit = { postId ->
+        coroutineScope.launch {
+            try {
+                val app = context.applicationContext as android.app.Application
+                val repo = tn.esprit.dam.data.AuthRepository(app)
+                val jwt = withContext(Dispatchers.IO) { repo.getToken() }
+                
+                val postApi = tn.esprit.dam.data.RetrofitClient.getRetrofit(context)
+                    .create(tn.esprit.dam.api.post.PostApiService::class.java)
+                
+                val response = postApi.toggleLike(postId, "Bearer $jwt")
+                if (response.isSuccessful) {
+                    // Update local post list
+                    val updatedPost = response.body()
+                    if (updatedPost != null) {
+                        posts = posts.map { if (it._id == postId) updatedPost else it }
+                    }
+                }
+            } catch (e: Exception) {
+                // Handle error silently
+            }
+        }
+    }
+    
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Background gradient
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(BackgroundGradientEnd, BackgroundColor, BackgroundColor),
+                        radius = 1000f
+                    )
+                )
+        )
+        
+        // Floating background blobs
+        Box(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(288.dp)
+                    .offset(x = 100.dp, y = (-50).dp)
+                    .background(Cyan.copy(alpha = 0.05f), CircleShape)
+                    .blur(64.dp)
+            )
+            
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .size(256.dp)
+                    .offset(x = (-50).dp, y = 100.dp)
+                    .background(Pink.copy(alpha = 0.05f), CircleShape)
+                    .blur(64.dp)
+            )
+        }
+        
+        Scaffold(
+            containerColor = Color.Transparent,
+            bottomBar = { HomeBottomNavigationBar(navController = navController) }
+        ) { paddingValues ->
+            if (isLoading) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = LimeGreen)
+                }
+            } else {
+                SocialContent(
+                    paddingValues = paddingValues,
+                    activeTab = activeTab,
+                    onTabChange = { activeTab = it },
+                    posts = posts,
+                    risingStars = risingStars,
+                    onCreateClick = { navController.navigate("CreatePost") },
+                    onLikeClick = handleLikeClick
+                )
+            }
+        }
+    }
+}
+
+// Rest of SocialContent and other composables remain the same...
+// (continuing in next file write for the PostCard with animated likes)

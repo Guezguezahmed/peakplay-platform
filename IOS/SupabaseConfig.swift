@@ -7,11 +7,11 @@
 import Foundation
 
 struct SupabaseConfig {
-    // Project URL
-    static let projectURL = "https://thhrussbutiqfcgcluna.supabase.co"
+    // Project URL (provide via SUPABASE_URL environment variable in Xcode Scheme)
+    static let projectURL = ProcessInfo.processInfo.environment["SUPABASE_URL"] ?? "https://your-project.supabase.co"
     
-    // Publishable API Key (safe for client-side use)
-    static let apiKey = "sb_publishable_X6jllDEH7cYCpai41cdmNw_7EuFVrAw"
+    // Publishable API Key (provide via SUPABASE_ANON_KEY environment variable)
+    static let apiKey = ProcessInfo.processInfo.environment["SUPABASE_ANON_KEY"] ?? "YOUR_SUPABASE_PUBLISHABLE_KEY"
     
     // Storage bucket name
     static let bucketName = "avatars"

@@ -9,8 +9,8 @@ import Foundation
 struct AIConfig {
     // MARK: - API Configuration
     
-    /// Groq API Key
-    static let apiKey = "aaa"
+    /// Groq API Key (provide via GROQ_API_KEY environment variable in Xcode Scheme)
+    static let apiKey = ProcessInfo.processInfo.environment["GROQ_API_KEY"] ?? "YOUR_GROQ_API_KEY"
     
     /// Groq API Base URL
     static let baseURL = "https://api.groq.com/openai/v1"
