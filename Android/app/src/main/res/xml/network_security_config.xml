@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Enable cleartext (HTTP) for localhost and emulator loopback 10.0.2.2 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+    </domain-config>
+
+    <!-- ============================================ -->
+    <!-- FIX: Allow HTTPS for Supabase Storage        -->
+    <!-- ============================================ -->
+    <domain-config cleartextTrafficPermitted="false">
+        <!-- Allow HTTPS connections to Supabase -->
+        <domain includeSubdomains="true">supabase.co</domain>
+    </domain-config>
+
+    <!-- Base config: Allow HTTPS by default, block HTTP -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
